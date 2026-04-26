@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1F3864">
+<meta name="description" content="Calculadora de custo de obra para arquitetura e construção civil — ALCA Arquitetura, Aracaju/SE">
+<title>ALCA Arquitetura — Calculadora de Obra</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%231F3864'/><text y='.9em' font-size='70' x='12' font-family='Arial' font-weight='bold' fill='white'>A</text></svg>">
+<style>
+:root{
+  --navy:#1F3864;--blue:#2E75B6;--steel:#4472C4;--ltblue:#EBF3FB;
+  --green:#1F5C2E;--ltgreen:#E2EFDA;--orange:#ED7D31;--red:#C00;
+  --gray:#f0f4f8;--white:#fff;--text:#1a1a2e;--muted:#6b7280;--border:#dde3ee;
+  --shadow:0 2px 18px rgba(31,56,100,.11);--r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif;background:var(--gray);color:var(--text);
+  min-height:100vh;padding-bottom:88px}
+
+/* ── Header ─────────────────────────────────────────── */
+header{background:linear-gradient(135deg,#1a3060 0%,var(--navy) 60%,#254a8a 100%);
+  color:#fff;padding:13px 20px;position:sticky;top:0;z-index:300;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 3px 16px rgba(0,0,0,.35)}
+.logo{font-size:18px;font-weight:800;letter-spacing:1.8px;line-height:1}
+.logo span{color:#7EC8F0}
+.logo small{display:block;font-size:10px;font-weight:400;opacity:.6;letter-spacing:.5px;margin-top:2px}
+.hbtns{display:flex;gap:8px}
+.hbtn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;
+  padding:7px 14px;border-radius:20px;font-size:11.5px;cursor:pointer;transition:.2s;white-space:nowrap}
+.hbtn:hover{background:rgba(255,255,255,.24)}
+.hbtn.prim{background:var(--orange);border-color:var(--orange)}
+
+/* ── Layout ─────────────────────────────────────────── */
+main{max-width:1140px;margin:0 auto;padding:16px}
+@media(min-width:800px){
+  .grid2{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start}
+  .sidebar{position:sticky;top:68px}
+}
+
+/* ── Cards ──────────────────────────────────────────── */
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.ch{background:var(--navy);color:#fff;padding:12px 17px;font-size:12px;font-weight:700;
+  letter-spacing:.6px;display:flex;align-items:center;gap:9px}
+.ch .badge{margin-left:auto;background:rgba(255,255,255,.18);border-radius:10px;
+  padding:2px 9px;font-size:10px;font-weight:600}
+.cb{padding:16px}
+
+/* ── Form fields ─────────────────────────────────────── */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+@media(max-width:500px){.fgrid{grid-template-columns:1fr}}
+label{display:block;font-size:10px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+input[type=text],input[type=number],select{width:100%;padding:9px 12px;
+  border:1.5px solid var(--border);border-radius:9px;font-size:13px;
+  color:var(--text);transition:.2s;background:#fff}
+input:focus,select:focus{outline:none;border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(46,117,182,.1)}
+
+/* ── Área ───────────────────────────────────────────── */
+.area-wrap{text-align:center;padding:8px 0 4px}
+.area-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;
+  letter-spacing:1px;margin-bottom:8px}
+.area-row{display:flex;align-items:baseline;justify-content:center;gap:6px}
+.area-big{font-size:56px;font-weight:800;color:var(--navy);width:175px;
+  text-align:center;border:none;border-bottom:3px solid var(--blue);
+  background:transparent;padding:2px;line-height:1}
+.area-big:focus{outline:none;border-bottom-color:var(--orange)}
+.area-un{font-size:24px;color:var(--blue);font-weight:700}
+.area-hint{margin-top:10px;font-size:11px;color:var(--muted);
+  background:var(--ltblue);border-radius:8px;padding:6px 12px;display:inline-block}
+
+/* ── Tabela ─────────────────────────────────────────── */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{background:var(--ltblue);color:var(--navy);font-size:10px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.4px;padding:8px 8px;
+  text-align:left;white-space:nowrap;position:sticky;top:56px;z-index:10}
+.cat-tr td{color:#fff;font-size:11px;font-weight:700;padding:7px 11px;letter-spacing:.4px}
+.mat-tr td{padding:7px 7px;border-bottom:1px solid #f0f4f8;vertical-align:middle}
+.mat-tr:hover td{background:#f7faff}
+.mat-tr.off td{opacity:.3}
+.tbl input{padding:5px 6px;border:1.5px solid var(--border);border-radius:6px;
+  font-size:12px;text-align:right;background:#fff;transition:.15s}
+.tbl input:focus{outline:none;border-color:var(--blue);background:#f0f7ff}
+.qtd{color:var(--blue);font-weight:700;text-align:right;white-space:nowrap;font-size:11.5px}
+.tot{color:var(--green);font-weight:800;text-align:right;white-space:nowrap}
+.tbl tfoot td{background:var(--ltblue);font-weight:700;font-size:13px;
+  padding:10px 8px;border-top:2.5px solid var(--blue);color:var(--navy)}
+.tog{cursor:pointer;font-size:13px;user-select:none;display:inline-flex;align-items:center;
+  justify-content:center;width:22px;height:22px;border-radius:50%;
+  background:var(--ltgreen);color:var(--green);font-weight:700;transition:.15s}
+.tog.off{background:#fee;color:var(--red)}
+@media(max-width:640px){.hm{display:none}}
+
+/* ── BDI ────────────────────────────────────────────── */
+.bdi-flex{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.bdi-big{font-size:48px;font-weight:800;color:var(--navy);line-height:1;
+  min-width:110px;text-align:center}
+.bdi-big small{font-size:20px;color:var(--blue);font-weight:500}
+.slider-wrap{flex:1;min-width:160px}
+input[type=range]{width:100%;accent-color:var(--blue);height:6px;cursor:pointer}
+.range-lbls{display:flex;justify-content:space-between;font-size:10px;color:#bbb;margin-top:2px}
+details summary{font-size:12px;color:var(--blue);font-weight:600;cursor:pointer;
+  padding:10px 0 0;user-select:none}
+.bdi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media(max-width:480px){.bdi-grid{grid-template-columns:1fr}}
+.bdi-comp{background:#f5f8ff;border-radius:9px;padding:9px 11px}
+.bdi-comp label{margin-bottom:4px}
+.bdi-cv{display:flex;align-items:center;gap:5px}
+.bdi-cv input{width:64px;font-size:14px;font-weight:700;color:var(--navy);text-align:right}
+.bdi-cv span{font-size:13px;color:var(--muted)}
+
+/* ── Results card ───────────────────────────────────── */
+.res-card{background:linear-gradient(165deg,#1a3060 0%,#2a4f8a 100%);
+  color:#fff;border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.res-ch{background:rgba(0,0,0,.22);padding:12px 17px;font-size:12px;
+  font-weight:700;letter-spacing:.6px;display:flex;align-items:center;gap:8px}
+.res-body{padding:15px 17px}
+.rrow{display:flex;justify-content:space-between;align-items:center;
+  padding:9px 0;border-bottom:1px solid rgba(255,255,255,.09)}
+.rrow:last-child{border:none}
+.rlbl{font-size:11px;opacity:.72}
+.rval{font-size:17px;font-weight:700}
+.rval.big{font-size:26px}
+.rval.grn{color:#7FFFD4}
+.rval.org{color:#FFB347}
+.rdiv{border-top:2px solid rgba(255,255,255,.18);margin:6px 0}
+
+/* ── Proj mini ──────────────────────────────────────── */
+.proj-mini{padding:13px 17px;font-size:11.5px;color:var(--muted);border-top:1px solid var(--border)}
+.proj-mini strong{color:var(--navy);font-size:14px;display:block;margin-bottom:2px}
+
+/* ── Sticky bar mobile ──────────────────────────────── */
+.sbar{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(135deg,#1a3060,var(--navy));
+  color:#fff;padding:10px 16px;display:grid;grid-template-columns:repeat(4,1fr);
+  box-shadow:0 -4px 24px rgba(0,0,0,.28);z-index:200;gap:2px}
+@media(min-width:800px){.sbar{display:none}}
+.si{text-align:center}
+.si-l{font-size:8px;opacity:.6;text-transform:uppercase;letter-spacing:.5px}
+.si-v{font-size:15px;font-weight:800;margin-top:1px}
+.si-v.grn{color:#7FFFD4}
+
+/* ── Toast ──────────────────────────────────────────── */
+.toast{position:fixed;top:80px;right:16px;background:var(--green);color:#fff;
+  padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;
+  box-shadow:0 4px 20px rgba(0,0,0,.25);z-index:500;
+  transform:translateX(120%);transition:transform .3s}
+.toast.show{transform:translateX(0)}
+
+/* ── Print ──────────────────────────────────────────── */
+@media print{
+  header{position:relative;print-color-adjust:exact}
+  .sbar,.hbtns{display:none!important}
+  body{background:#fff;padding:0}
+  .card,.res-card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+  .sidebar{position:relative;top:0}
+  .grid2{display:grid;grid-template-columns:1fr 280px;gap:12px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">ALCA <span>ARQUITETURA</span>
+      <small>Calculadora de Custo de Obra · Aracaju/SE</small>
+    </div>
+  </div>
+  <div class="hbtns">
+    <button class="hbtn" onclick="resetar()">↺ Limpar</button>
+    <button class="hbtn prim" onclick="window.print()">🖨 Imprimir</button>
+  </div>
+</header>
+
+<div class="toast" id="toast"></div>
+
+<main>
+<div class="grid2">
+
+<!-- ════ COLUNA PRINCIPAL ════ -->
+<div>
+
+  <!-- Dados do Projeto -->
+  <div class="card">
+    <div class="ch">📋 DADOS DO PROJETO</div>
+    <div class="cb">
+      <div class="fgrid">
+        <div><label>Nome do Projeto</label>
+          <input type="text" id="pnome" placeholder="Ex: Residência Souza" oninput="ui()"></div>
+        <div><label>Cliente</label>
+          <input type="text" id="pcli" placeholder="Nome do cliente"></div>
+        <div><label>Endereço / Bairro</label>
+          <input type="text" id="pend" placeholder="Ex: Grageru, Aracaju/SE"></div>
+        <div><label>Data</label>
+          <input type="text" id="pdata"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Área -->
+  <div class="card">
+    <div class="ch">📐 ÁREA CONSTRUÍDA</div>
+    <div class="cb">
+      <div class="area-wrap">
+        <div class="area-lbl">Área total da obra (m²)</div>
+        <div class="area-row">
+          <input type="number" class="area-big" id="area" value="150" min="1" step="1" oninput="calcular()">
+          <span class="area-un">m²</span>
+        </div>
+        <div class="area-hint">↳ As quantidades calculam automaticamente</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabela Materiais -->
+  <div class="card">
+    <div class="ch">🧱 MATERIAL GROSSO
+      <span class="badge">Preços ref. Aracaju · Abr/2026</span>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th style="width:30px"></th>
+            <th style="min-width:155px">Material</th>
+            <th class="hm">Un.</th>
+            <th title="Consumo por m² construído" style="min-width:75px">Coef.<br><small style="font-weight:400;opacity:.7">(un/m²)</small></th>
+            <th style="min-width:78px">Qtd.<br><small style="font-weight:400;opacity:.7">calc.</small></th>
+            <th style="min-width:82px">R$/un</th>
+            <th style="min-width:92px">Total R$</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+        <tfoot>
+          <tr>
+            <td colspan="6" style="text-align:right;padding-right:14px;color:var(--navy)">
+              CUSTO TOTAL MATERIAIS</td>
+            <td class="tot" id="tot-mat">R$ 0,00</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- BDI -->
+  <div class="card">
+    <div class="ch">📊 BDI — MARGEM DA EMPRESA</div>
+    <div class="cb">
+      <div class="bdi-flex">
+        <div style="text-align:center">
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px">BDI Total</div>
+          <div class="bdi-big" id="bdi-disp">25,5<small>%</small></div>
+        </div>
+        <div class="slider-wrap">
+          <label>Ajustar: <strong id="bdi-lbl">25,5%</strong></label>
+          <input type="range" id="bdi-sl" min="5" max="65" step="0.5" value="25.5"
+                 oninput="setBDI(+this.value)">
+          <div class="range-lbls"><span>5%</span><span>65%</span></div>
+        </div>
+        <div>
+          <label>Manual</label>
+          <div style="display:flex;align-items:center;gap:6px">
+            <input type="number" id="bdi-in" value="25.5" min="0" max="100" step="0.1"
+                   style="width:74px" oninput="setBDI(+this.value,true)">
+            <span style="color:var(--muted);font-size:15px">%</span>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>▸ Detalhar componentes do BDI</summary>
+        <div class="bdi-grid" id="bdi-comps"></div>
+        <p style="margin-top:8px;font-size:11px;color:var(--muted)">
+          ★ A soma dos componentes atualiza o BDI automaticamente.</p>
+      </details>
+    </div>
+  </div>
+
+</div><!-- /col-main -->
+
+<!-- ════ SIDEBAR ════ -->
+<div class="sidebar">
+
+  <div class="res-card">
+    <div class="res-ch">💰 RESUMO DA OBRA</div>
+    <div class="res-body" id="res"></div>
+  </div>
+
+  <div class="card">
+    <div class="proj-mini">
+      <strong id="pnome-mini">Nova Obra</strong>
+      <span id="pend-mini" style="display:block;color:var(--muted)">Aracaju · SE</span>
+      <span id="pdata-mini" style="color:var(--muted)"></span>
+      <span style="display:block;margin-top:6px;font-size:10px;opacity:.55;
+        background:var(--ltblue);border-radius:6px;padding:4px 8px">
+        Preços ref.: Aracaju/SE · Abr/2026<br>
+        Fonte: Sinduscon-SE · SINAPI · mercado local
+      </span>
+    </div>
+  </div>
+
+</div><!-- /sidebar -->
+
+</div><!-- /grid2 -->
+</main>
+
+<!-- STICKY BAR mobile -->
+<div class="sbar">
+  <div class="si"><div class="si-l">Custo/m²</div><div class="si-v" id="m1">—</div></div>
+  <div class="si"><div class="si-l">Total mat.</div><div class="si-v" id="m2">—</div></div>
+  <div class="si"><div class="si-l">Venda/m²</div><div class="si-v grn" id="m3">—</div></div>
+  <div class="si"><div class="si-l">Margem</div><div class="si-v grn" id="m4">—</div></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  BASE DE PREÇOS — Aracaju/SE · Abril/2026
+//  Fonte: Sinduscon-SE, SINAPI regional, pesquisa de mercado local
+// ═══════════════════════════════════════════════════════════════
+const DB=[
+  {cat:"Estrutura e Fundação",cor:"#1F5C2E",itens:[
+    {id:1, nm:"Cimento Portland CP II-E 32",    un:"sc",  c:1.00,  p:40.00, obs:"Saco 50 kg"},
+    {id:2, nm:"Areia Lavada Média",              un:"m³",  c:0.08,  p:130.00},
+    {id:3, nm:"Brita 1 — 9,5 mm",              un:"m³",  c:0.06,  p:160.00},
+    {id:4, nm:"Vergalhão CA-50",                 un:"kg",  c:10.0,  p:9.00},
+    {id:5, nm:"Tela Soldada Q-92",               un:"m²",  c:1.00,  p:18.00, obs:"Contrapiso"},
+  ]},
+  {cat:"Alvenaria",cor:"#833C00",itens:[
+    {id:6, nm:"Bloco de Concreto 14×19×39 cm",  un:"un",  c:18.0,  p:4.00},
+    {id:7, nm:"Argamassa Industrializada",       un:"sc",  c:1.00,  p:22.00, obs:"Saco 20 kg"},
+    {id:8, nm:"Cal Hidratada CH-I",              un:"sc",  c:0.25,  p:18.00, obs:"Saco 20 kg"},
+  ]},
+  {cat:"Cobertura e Laje",cor:"#375623",itens:[
+    {id:9, nm:"Laje Pré-moldada Treliçada",      un:"m²",  c:1.00,  p:80.00, obs:"Fornecida entregue"},
+    {id:10,nm:"Impermeabilizante Manta 4 mm",    un:"m²",  c:0.30,  p:55.00, obs:"Lajes + banheiros"},
+    {id:11,nm:"Madeira p/ Formas/Escoramento",   un:"m²",  c:0.50,  p:45.00},
+  ]},
+  {cat:"Instalações Hidráulicas",cor:"#244062",itens:[
+    {id:12,nm:"Tubo PVC Esgoto 100 mm",          un:"m",   c:0.40,  p:27.00},
+    {id:13,nm:"Tubo PVC Água Fria 25 mm",        un:"m",   c:0.50,  p:12.00},
+    {id:14,nm:"Caixa d'água 1000 L Polietileno", un:"un",  c:0.007, p:660.00, obs:"~1 un/140m²"},
+  ]},
+  {cat:"Instalações Elétricas",cor:"#3F3F3F",itens:[
+    {id:15,nm:"Fio Elétrico Flexível 2,5 mm²",   un:"m",   c:9.00,  p:5.20},
+    {id:16,nm:"Eletroduto PVC 3/4\"",             un:"m",   c:3.00,  p:3.67, obs:"Barra 3m ≈ R$11"},
+    {id:17,nm:"Quadro Distribuição 12 disj.",     un:"un",  c:0.010, p:155.00, obs:"~1 un/100m²"},
+  ]},
+  {cat:"Acabamento Básico",cor:"#4472C4",itens:[
+    {id:18,nm:"Argamassa Colante AC II",          un:"sc",  c:1.00,  p:23.00, obs:"Saco 20 kg"},
+    {id:19,nm:"Massa Corrida PVA",                un:"un",  c:0.50,  p:78.00, obs:"Balde 25 kg"},
+    {id:20,nm:"Tinta Acrílica Premium 18 L",      un:"gl",  c:0.06,  p:250.00, obs:"~1 gl/16 m²"},
+  ]},
+];
+
+const BCOMP=[
+  {nm:"Comissão",           v:0.5 },
+  {nm:"Arquiteto/Engenheiro",v:2.0},
+  {nm:"Aluguel Equip.",     v:7.0 },
+  {nm:"Custo Financeiro",   v:0.0 },
+  {nm:"Impostos (ISS/PIS)", v:10.0},
+  {nm:"Lucro",              v:5.0 },
+  {nm:"Administração",      v:1.0 },
+];
+
+// ── Estado ─────────────────────────────────────────────────────
+let bdi=25.5, on={};
+const $=id=>document.getElementById(id);
+const R=(v,d=2)=>v.toFixed(d).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const fR=v=>'R$ '+R(v);
+
+// ── Build table ─────────────────────────────────────────────────
+function buildTable(){
+  const tb=$('tbody'); tb.innerHTML='';
+  DB.forEach(g=>{
+    const tr=document.createElement('tr'); tr.className='cat-tr';
+    tr.innerHTML=`<td colspan="7" style="background:${g.cor}">▸ ${g.cat}</td>`;
+    tb.appendChild(tr);
+    g.itens.forEach(it=>{
+      if(on[it.id]===undefined) on[it.id]=true;
+      const obs=it.obs?`<br><small style="color:#bbb;font-size:10px">${it.obs}</small>`:'';
+      const tr2=document.createElement('tr');
+      tr2.className='mat-tr'; tr2.id='r'+it.id;
+      if(!on[it.id]) tr2.classList.add('off');
+      tr2.innerHTML=`
+        <td><span class="tog${on[it.id]?'':' off'}" id="t${it.id}"
+            onclick="tog(${it.id})">✓</span></td>
+        <td>${it.nm}${obs}</td>
+        <td class="hm" style="text-align:center;color:var(--muted)">${it.un}</td>
+        <td><input type="number" id="c${it.id}" value="${it.c}" step="0.001" min="0"
+            style="width:70px" oninput="calcular()"></td>
+        <td class="qtd" id="q${it.id}">—</td>
+        <td><input type="number" id="p${it.id}" value="${it.p.toFixed(2)}" step="0.01" min="0"
+            style="width:78px" oninput="calcular()"></td>
+        <td class="tot" id="s${it.id}">—</td>`;
+      tb.appendChild(tr2);
+    });
+  });
+}
+
+function tog(id){
+  on[id]=!on[id];
+  $('t'+id).className='tog'+(on[id]?'':' off');
+  const r=$('r'+id);
+  r.classList.toggle('off',!on[id]);
+  calcular();
+}
+
+// ── BDI Components ──────────────────────────────────────────────
+function buildBDI(){
+  const w=$('bdi-comps'); w.innerHTML='';
+  BCOMP.forEach((c,i)=>{
+    const d=document.createElement('div'); d.className='bdi-comp';
+    d.innerHTML=`<label>${c.nm}</label>
+      <div class="bdi-cv">
+        <input type="number" id="bc${i}" value="${c.v.toFixed(1)}" step="0.1" min="0"
+               oninput="recalcBDI()">
+        <span>%</span>
+      </div>`;
+    w.appendChild(d);
+  });
+}
+
+function recalcBDI(){
+  let t=0; BCOMP.forEach((_,i)=>t+=+($('bc'+i)?.value||0));
+  setBDI(t);
+}
+
+function setBDI(v,fromInput=false){
+  bdi=isNaN(v)||v<0?0:+v;
+  const s=R(bdi,1)+'%';
+  $('bdi-disp').innerHTML=R(bdi,1)+'<small>%</small>';
+  $('bdi-lbl').textContent=s;
+  if(!fromInput) $('bdi-in').value=bdi;
+  $('bdi-sl').value=Math.min(65,Math.max(5,bdi));
+  calcular();
+}
+
+// ── Calcular ────────────────────────────────────────────────────
+function calcular(){
+  const area=+($('area').value)||0;
+  let totMat=0;
+  DB.forEach(g=>g.itens.forEach(it=>{
+    const coef=+($('c'+it.id)?.value)||0;
+    const pr  =+($('p'+it.id)?.value)||0;
+    const qtd=on[it.id]?coef*area:0;
+    const sub=qtd*pr; totMat+=sub;
+    const qe=$('q'+it.id),se=$('s'+it.id);
+    if(qe)qe.textContent=R(qtd,2);
+    if(se)se.textContent=fR(sub);
+  }));
+
+  const bdiF=bdi/100;
+  const rec =totMat*(1+bdiF);
+  const luc =rec-totMat;
+  const mg  =rec>0?(luc/rec)*100:0;
+  const cm2 =area>0?totMat/area:0;
+  const vm2 =area>0?rec/area:0;
+
+  $('tot-mat').textContent=fR(totMat);
+
+  $('res').innerHTML=`
+    <div class="rrow"><span class="rlbl">Área da obra</span>
+      <span class="rval">${R(area,0)} m²</span></div>
+    <div class="rrow"><span class="rlbl">Custo total — materiais</span>
+      <span class="rval">${fR(totMat)}</span></div>
+    <div class="rrow"><span class="rlbl">Custo por m²</span>
+      <span class="rval big">${fR(cm2)}<small style="font-size:13px;opacity:.6">/m²</small></span></div>
+    <div class="rdiv"></div>
+    <div class="rrow"><span class="rlbl">BDI aplicado</span>
+      <span class="rval org">${R(bdi,1)}%</span></div>
+    <div class="rrow"><span class="rlbl">Receita total (com BDI)</span>
+      <span class="rval grn">${fR(rec)}</span></div>
+    <div class="rrow"><span class="rlbl">Preço de venda / m²</span>
+      <span class="rval big grn">${fR(vm2)}<small style="font-size:13px;opacity:.6">/m²</small></span></div>
+    <div class="rdiv"></div>
+    <div class="rrow"><span class="rlbl">Lucro bruto</span>
+      <span class="rval">${fR(luc)}</span></div>
+    <div class="rrow"><span class="rlbl">Margem bruta</span>
+      <span class="rval org">${R(mg,1)}%</span></div>`;
+
+  $('m1').textContent=fR(cm2);
+  $('m2').textContent=fR(totMat);
+  $('m3').textContent=fR(vm2);
+  $('m4').textContent=R(mg,1)+'%';
+}
+
+// ── UI ──────────────────────────────────────────────────────────
+function ui(){
+  $('pnome-mini').textContent=$('pnome').value||'Nova Obra';
+}
+
+function resetar(){
+  if(!confirm('Limpar todos os dados?')) return;
+  $('pnome').value=''; $('pcli').value='';
+  $('pend').value='Aracaju / SE';
+  $('area').value=150;
+  setBDI(25.5);
+  DB.forEach(g=>g.itens.forEach(it=>{
+    on[it.id]=true;
+    const t=$('t'+it.id); if(t) t.className='tog';
+    const r=$('r'+it.id); if(r) r.classList.remove('off');
+    const c=$('c'+it.id); if(c) c.value=it.c;
+    const p=$('p'+it.id); if(p) p.value=it.p.toFixed(2);
+  }));
+  calcular(); showToast('Calculadora reiniciada ✓');
+}
+
+function showToast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ── Init ────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded',()=>{
+  const d=new Date(); const ds=d.toLocaleDateString('pt-BR');
+  $('pdata').value=ds;
+  $('pdata-mini').textContent='Data: '+ds;
+  $('pend').value='Aracaju / SE';
+  buildTable(); buildBDI(); calcular();
+});
+</script>
+</body>
+</html>
